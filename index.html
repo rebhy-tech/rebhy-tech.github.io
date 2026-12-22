@@ -110,6 +110,11 @@ button{font:inherit}
 .links a:hover::after{transform:scaleX(1)}
 .nav-cta{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(60,232,255,.42);color:var(--cyan);padding:8px 16px;border-radius:10px;font-size:.86rem;font-weight:600;background:rgba(60,232,255,.06);transition:.25s;margin-left:10px}
 .nav-cta:hover{background:rgba(60,232,255,.14);box-shadow:0 0 22px rgba(60,232,255,.22)}
+.lang-switch{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line-strong);border-radius:10px;padding:3px;background:rgba(10,20,38,.5);margin-left:10px}
+.lang-switch button{border:0;background:transparent;color:#aebdd8;font:700 .76rem "JetBrains Mono",monospace;padding:5px 9px;border-radius:7px;cursor:pointer;transition:.2s}
+.lang-switch button:hover{color:#fff}
+.lang-switch button[aria-pressed="true"]{background:var(--cyan);color:#04101f}
+.mobile-menu .lang-switch{margin:16px 0 0;align-self:flex-start}
 .menu-btn{display:none;width:42px;height:42px;border-radius:11px;border:1px solid var(--line-strong);background:rgba(10,20,38,.7);color:var(--ink);cursor:pointer;place-items:center}
 .menu-btn span{display:block;width:18px;height:2px;background:currentColor;margin:3px 0;transition:.25s}
 .mobile-menu{display:none;position:fixed;top:70px;left:0;right:0;z-index:899;background:rgba(5,10,20,.96);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);padding:14px 24px 22px}
@@ -330,6 +335,10 @@ footer{border-top:1px solid var(--line);margin-top:70px;padding:30px 0 40px;colo
       <a href="#projets">Projets</a>
       <a href="cv-rebhy-hatem.pdf" download="CV-Rebhy-Hatem.pdf">CV PDF</a>
       <a href="#contact">Contact</a>
+      <div class="lang-switch" role="group" aria-label="Langue / Language">
+        <button type="button" data-lang="fr" aria-pressed="true">FR</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
       <a class="nav-cta" href="mailto:rebhyhatem22@gmail.com">✉ Me contacter</a>
     </nav>
     <button class="menu-btn" id="menuBtn" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobileMenu">
@@ -343,6 +352,10 @@ footer{border-top:1px solid var(--line);margin-top:70px;padding:30px 0 40px;colo
   <a href="#projets">Projets</a>
   <a href="cv-rebhy-hatem.pdf" download="CV-Rebhy-Hatem.pdf">CV PDF</a>
   <a href="#contact">Contact</a>
+  <div class="lang-switch" role="group" aria-label="Langue / Language">
+    <button type="button" data-lang="fr" aria-pressed="true">FR</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
 </div>
 
 <main id="top">
@@ -350,7 +363,7 @@ footer{border-top:1px solid var(--line);margin-top:70px;padding:30px 0 40px;colo
     <div class="hero-copy">
       <div class="eyebrow"><span class="dot"></span> Embarqué · IoT · Edge AI</div>
       <h1>Rebhy <span class="grad">Hatem</span></h1>
-      <p class="role">Développeur <b>Embarqué</b> &amp; <b>IoT</b></p>
+      <p class="role" data-i18n="hero-role">Développeur <b>Embarqué</b> &amp; <b>IoT</b></p>
       <p class="lead">Diplômé de l’ISIMM avec la mention Très Bien, je conçois des systèmes connectés et temps réel, du firmware STM32 à l’IA embarquée, pour des produits fiables et intelligents.</p>
       <div class="pills">
         <span class="pill">📍 Ben Arous, Tunis</span>
@@ -518,7 +531,7 @@ footer{border-top:1px solid var(--line);margin-top:70px;padding:30px 0 40px;colo
 
   <section class="wrap rv">
     <div class="contact" id="contact">
-      <h2>Travaillons <span class="grad">ensemble</span></h2>
+      <h2 data-i18n="contact-title">Travaillons <span class="grad">ensemble</span></h2>
       <p>Disponible pour une alternance, un CDI ou un CDD en systèmes embarqués et IoT.</p>
       <div class="cbtns">
         <a class="btn fill" href="mailto:rebhyhatem22@gmail.com">✉ rebhyhatem22@gmail.com</a>
@@ -586,13 +599,13 @@ footer{border-top:1px solid var(--line);margin-top:70px;padding:30px 0 40px;colo
   function closeMenu(){
     if (!mobileMenu) return;
     mobileMenu.classList.remove("open");
-    if (menuBtn) { menuBtn.setAttribute("aria-expanded", "false"); menuBtn.setAttribute("aria-label", "Ouvrir le menu"); }
+    if (menuBtn) { menuBtn.setAttribute("aria-expanded", "false"); menuBtn.setAttribute("aria-label", document.documentElement.lang === "en" ? "Open menu" : "Ouvrir le menu"); }
   }
   if (menuBtn && mobileMenu) {
     menuBtn.addEventListener("click", function(){
       var open = mobileMenu.classList.toggle("open");
       menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
-      menuBtn.setAttribute("aria-label", open ? "Fermer le menu" : "Ouvrir le menu");
+      menuBtn.setAttribute("aria-label", open ? (document.documentElement.lang === "en" ? "Close menu" : "Fermer le menu") : (document.documentElement.lang === "en" ? "Open menu" : "Ouvrir le menu"));
     });
     mobileMenu.querySelectorAll("a").forEach(function(a){ a.addEventListener("click", closeMenu); });
     document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeMenu(); });
@@ -624,6 +637,212 @@ footer{border-top:1px solid var(--line);margin-top:70px;padding:30px 0 40px;colo
     });
   }
 
+})();
+</script>
+<script>
+/* ---------- FR / EN switch ---------- */
+(function(){
+  "use strict";
+  var MAP = {
+  "Retour en haut": "Back to top",
+  "Navigation principale": "Main navigation",
+  "Ouvrir le menu": "Open menu",
+  "Fermer le menu": "Close menu",
+  "Parcours": "Experience",
+  "Compétences": "Skills",
+  "Projets": "Projects",
+  "✉ Me contacter": "✉ Contact me",
+  "Me contacter": "Contact me",
+  "Voir mes projets": "View my projects",
+  "Télécharger mon CV": "Download my CV",
+  "Photo de Rebhy Hatem": "Photo of Rebhy Hatem",
+  "Rebhy Hatem — Développeur Embarqué & IoT": "Rebhy Hatem — Embedded Systems & IoT Developer",
+  "Embarqué · IoT · Edge AI": "Embedded · IoT · Edge AI",
+  "Diplômé de l’ISIMM avec la mention Très Bien, je conçois des systèmes connectés et temps réel, du firmware STM32 à l’IA embarquée, pour des produits fiables et intelligents.": "Graduated from ISIMM with High Honours, I design connected and real-time systems, from STM32 firmware to embedded AI, for reliable and intelligent products.",
+  "● Disponible · Alternance, CDI / CDD": "● Available · Internship, Permanent / Fixed-term",
+  "Projets embarqués": "Embedded projects",
+  "Stages en entreprise": "Industry internships",
+  "Mention à l’ISIMM": "ISIMM Honours",
+  "· temps réel": "· real-time",
+  "· IoT connecté": "· connected IoT",
+  "Bus CAN": "CAN Bus",
+  "Linux embarqué": "Embedded Linux",
+  "Expérience professionnelle": "Professional Experience",
+  "Des stages en entreprise, du développement embarqué à l’industrie énergétique.": "Industry internships, from embedded development to the energy sector.",
+  "Stage PFE · Groupe CSF (Conseil Solution Formation Tunisie)": "Final-Year Internship · Groupe CSF (Tunisia)",
+  "Architecture embarquée distribuée sur 3 microcontrôleurs STM32F407 reliés par bus CAN.": "Distributed embedded architecture across 3 STM32F407 microcontrollers connected via CAN bus.",
+  "Fonctionnalités temps réel sous FreeRTOS, modules ESP32 et communication IoT via MQTT.": "Real-time features on FreeRTOS, ESP32 modules and IoT communication via MQTT.",
+  "Interface de supervision Qt/C++, application mobile Flutter et chiffrement AES-128-CBC des échanges.": "Qt/C++ supervision interface, Flutter mobile app and AES-128-CBC encryption for data exchange.",
+  "Stage d’été · Société Tunisienne de l’Électricité et du Gaz, Radès": "Summer Internship · STEG (Tunisian Company of Electricity and Gas), Radès",
+  "Observation de systèmes industriels de production d’énergie thermique.": "Observed industrial thermal energy generation systems.",
+  "Assistance aux ingénieurs : surveillance, maintenance et automatisation des installations.": "Assisted engineers with monitoring, maintenance and automation of facilities.",
+  "Formation": "Education",
+  "Un parcours orienté systèmes embarqués, électronique et développement logiciel.": "A background focused on embedded systems, electronics and software development.",
+  "Licence Systèmes Embarqués & IoT": "BSc in Embedded Systems & IoT",
+  "Institut Supérieur d’Informatique et de Mathématiques, Monastir. Mention Très Bien et félicitations du jury.": "Higher Institute of Computer Science and Mathematics, Monastir. Graduated with High Honours and jury commendation.",
+  "Ariana, Tunisie": "Ariana, Tunisia",
+  "Formation professionnelle CSF-RCP · Développement en Système Embarqué": "CSF-RCP Professional Training · Embedded Systems Development",
+  "Centre Supérieur de Formation (CSF), Ariana. Reconstitution de Carrière Professionnelle en développement embarqué.": "Higher Training Centre (CSF), Ariana. Professional career conversion programme in embedded development.",
+  "Des systèmes complets, du capteur à l’interface.": "Complete systems, from sensor to interface.",
+  "PFE · Contrôle de qualité de conduite": "Final-Year Project · Driving Quality Monitoring",
+  "Système distribué temps réel sur 3 nœuds STM32F407VG via CAN : supervision IHM Qt, ESP32-CAM, SIM800L, AES-128-CBC et FreeRTOS. IA embarquée calculant un score en temps réel pour des fonctions ADAS.": "Real-time distributed system across 3 STM32F407VG nodes via CAN: Qt HMI supervision, ESP32-CAM, SIM800L, AES-128-CBC and FreeRTOS. Embedded AI computing a real-time driving score for ADAS features.",
+  "Système d’irrigation automatisé": "Automated Irrigation System",
+  "Distribution automatique d’eau pour plantes, limitant les interventions humaines constantes.": "Automated watering for plants, reducing the need for constant human intervention.",
+  "Capteurs": "Sensors",
+  "Automatisation": "Automation",
+  "Distributeur intelligent": "Smart Vending Machine",
+  "Système automatisé avec IA pour la communication et une authentification biométrique (visage ou empreinte) fondée sur le deep learning.": "Automated system with AI-driven communication and biometric authentication (face or fingerprint) based on deep learning.",
+  "Biométrie": "Biometrics",
+  "Une maîtrise du matériel au logiciel, du bas niveau à l’IA embarquée.": "Hands-on expertise from hardware to software, from low-level code to embedded AI.",
+  "Langage C & C embarqué": "C Language & Embedded C",
+  "Flux de contrôle": "Control flow",
+  "Fonctions": "Functions",
+  "Pointeurs": "Pointers",
+  "Tableaux & chaînes": "Arrays & strings",
+  "Structures": "Structs",
+  "Allocation dynamique": "Dynamic allocation",
+  "Mémoire (static, stack, heap)": "Memory (static, stack, heap)",
+  "Préprocesseur & macros": "Preprocessor & macros",
+  "Code multi-plateformes": "Cross-platform code",
+  "Masques de bits": "Bit masking",
+  "Optimisation & volatile": "Optimization & volatile",
+  "Pilotes génériques .c/.h": "Generic .c/.h drivers",
+  "Débogage": "Debugging",
+  "Microcontrôleurs & architectures": "Microcontrollers & Architectures",
+  "Mémoire de boot": "Boot memory",
+  "Périphériques STM32": "STM32 Peripherals",
+  "Temps réel · FreeRTOS": "Real-Time · FreeRTOS",
+  "Migration vers un RTOS": "Migrating to an RTOS",
+  "Création & suppression de tâches": "Task creation & deletion",
+  "Suspension & reprise": "Suspend & resume",
+  "Priorités": "Priorities",
+  "Ordonnancement": "Scheduling",
+  "Sémaphores binaire & compteur": "Binary & counting semaphores",
+  "Bus & communication": "Buses & Communication",
+  "Série Qt↔Arduino": "Qt↔Arduino Serial",
+  "C++ & programmation objet": "C++ & Object-Oriented Programming",
+  "Classes & encapsulation": "Classes & encapsulation",
+  "Constructeur / destructeur": "Constructor / destructor",
+  "Héritage": "Inheritance",
+  "Polymorphisme": "Polymorphism",
+  "Méthodes virtuelles": "Virtual methods",
+  "Surcharge d’opérateurs": "Operator overloading",
+  "Constructeur de copie": "Copy constructor",
+  "IHM Qt & Arduino": "Qt HMI & Arduino",
+  "API Qt pour l’embarqué": "Qt API for embedded systems",
+  "Pilotage d’une carte Arduino via IHM": "Controlling an Arduino board via HMI",
+  "Architecture Linux": "Linux Architecture",
+  "Appels système (syscalls)": "System calls (syscalls)",
+  "Commandes & scripts Shell": "Shell commands & scripts",
+  "Toolchain GNU, binutils, SDK": "GNU toolchain, binutils, SDK",
+  "Compilation native & croisée (ARM)": "Native & cross-compilation (ARM)",
+  "Bibliothèques statiques/dynamiques": "Static/dynamic libraries",
+  "Programmation concurrente": "Concurrent Programming",
+  "Synchronisation (mutex)": "Synchronization (mutex)",
+  "Shell personnalisé en C": "Custom shell in C",
+  "Noyau Linux & pilotes": "Linux Kernel & Drivers",
+  "Système Kbuild": "Kbuild system",
+  "Modules noyau out-of-tree": "Out-of-tree kernel modules",
+  "Driver I2C AHT10": "AHT10 I2C driver",
+  "C++ sous Linux": "C++ on Linux",
+  "Python pour IoT": "Python for IoT",
+  "Capteurs & actionneurs": "Sensors & actuators",
+  "Systèmes connectés": "Connected systems",
+  "Industrie & sécurité": "Industry & Security",
+  "Automatisme industriel": "Industrial automation",
+  "Autres langages": "Other Languages",
+  "Outils & méthodes": "Tools & Methods",
+  "Agile / Scrum (sprints, rôles)": "Agile / Scrum (sprints, roles)",
+  "Culture professionnelle": "Professional practices",
+  "Engagement & langues": "Community & Languages",
+  "Au-delà de la technique : transmission, communauté et ouverture.": "Beyond technology: sharing knowledge, community and openness.",
+  "Vie associative": "Student & Community Involvement",
+  "· membre actif et chef de la communauté B-Tech": "· Active member and leader of the B-Tech community",
+  "(2025 – auj.)": "(2025 – present)",
+  "Club Robotique ISIMM": "ISIMM Robotics Club",
+  "(2024 – auj.)": "(2024 – present)",
+  "(2022 – auj.)": "(2022 – present)",
+  "Langues": "Languages",
+  "Arabe": "Arabic",
+  "· langue maternelle": "· native language",
+  "Français": "French",
+  "Anglais": "English",
+  "Travaillons": "Let’s work",
+  "ensemble": "together",
+  "Disponible pour une alternance, un CDI ou un CDD en systèmes embarqués et IoT.": "Available for an internship, permanent or fixed-term role in embedded systems and IoT.",
+  "📄 CV — version PDF": "📄 CV — PDF version",
+  "📄 CV téléchargeable au format PDF · 1 page · CV-Rebhy-Hatem.pdf": "📄 Downloadable PDF CV · 1 page · CV-Rebhy-Hatem.pdf",
+  "© 2026 Rebhy Hatem · Embarqué & IoT ·": "© 2026 Rebhy Hatem · Embedded & IoT ·",
+  "conçu avec précision · firmware → interface": "engineered with precision · firmware → interface",
+  "Portfolio de Rebhy Hatem, développeur embarqué et IoT (STM32, ESP32, FreeRTOS, CAN, MQTT, Edge AI). Disponible pour alternance, CDI ou CDD. Ben Arous, Tunis.": "Portfolio of Rebhy Hatem, embedded systems and IoT developer (STM32, ESP32, FreeRTOS, CAN, MQTT, Edge AI). Available for internship, permanent or fixed-term role. Ben Arous, Tunis.",
+  "STM32, ESP32, FreeRTOS, CAN, MQTT, Edge AI. Disponible pour alternance, CDI ou CDD.": "STM32, ESP32, FreeRTOS, CAN, MQTT, Edge AI. Available for internship, permanent or fixed-term role."
+};
+
+  var RICH = {
+  "hero-role": "Embedded Systems &amp; <b>IoT</b> Developer",
+  "contact-title": "Let’s work <span class=\"grad\">together</span>"
+};
+
+  var keys = Object.keys(MAP).sort(function(a,b){ return b.length - a.length; });
+  var rx = new RegExp(keys.map(function(k){
+    return k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }).join("|"), "g");
+  function tr(s){ return s.replace(rx, function(m){ return MAP[m] || m; }); }
+
+  var textNodes = [];
+  var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+    acceptNode: function(n){
+      if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+      var tag = n.parentNode && n.parentNode.nodeName;
+      return (tag === "SCRIPT" || tag === "STYLE" || tag === "SVG" || tag === "NOSCRIPT")
+        ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  var node;
+  while ((node = walker.nextNode())) textNodes.push({ node: node, orig: node.nodeValue });
+
+  var attrNodes = [];
+  document.querySelectorAll("[aria-label], img[alt], meta[name='description'], meta[property='og:title'], meta[property='og:description'], meta[name='twitter:title']")
+    .forEach(function(el){
+      ["aria-label", "alt", "content"].forEach(function(a){
+        if (el.hasAttribute(a)) attrNodes.push({ el: el, attr: a, orig: el.getAttribute(a) });
+      });
+    });
+
+  var richNodes = [];
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    richNodes.push({ el: el, key: el.getAttribute("data-i18n"), orig: el.innerHTML });
+  });
+
+  var titleOrig = document.title;
+  var buttons = document.querySelectorAll("[data-lang]");
+
+  function apply(lang){
+    textNodes.forEach(function(o){ o.node.nodeValue = lang === "en" ? tr(o.orig) : o.orig; });
+    attrNodes.forEach(function(o){ o.el.setAttribute(o.attr, lang === "en" ? tr(o.orig) : o.orig); });
+    richNodes.forEach(function(o){ o.el.innerHTML = (lang === "en" && RICH[o.key]) ? RICH[o.key] : o.orig; });
+    document.title = lang === "en" ? (MAP[titleOrig] || titleOrig) : titleOrig;
+    document.documentElement.lang = lang;
+    buttons.forEach(function(b){
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === lang));
+    });
+    var menuBtn = document.getElementById("menuBtn");
+    if (menuBtn && menuBtn.getAttribute("aria-expanded") !== "true"){
+      menuBtn.setAttribute("aria-label", lang === "en" ? "Open menu" : "Ouvrir le menu");
+    }
+    try { localStorage.setItem("rebhy-lang", lang); } catch(e){}
+  }
+
+  buttons.forEach(function(b){
+    b.addEventListener("click", function(){ apply(b.getAttribute("data-lang")); });
+  });
+
+  var saved = "fr";
+  try {
+    var v = localStorage.getItem("rebhy-lang");
+    if (v === "en" || v === "fr") saved = v;
+  } catch(e){}
+  apply(saved);
 })();
 </script>
 </body>
