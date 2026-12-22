@@ -839,6 +839,12 @@ footer{border-top:1px solid var(--line);margin-top:70px;padding:30px 0 40px;colo
       menuBtn.setAttribute("aria-label", lang === "en" ? "Open menu" : "Ouvrir le menu");
     }
     try { localStorage.setItem("rebhy-lang", lang); } catch(e){}
+    try {
+      var u = new URL(location.href);
+      if (lang === "en") u.searchParams.set("lang", "en");
+      else u.searchParams.delete("lang");
+      history.replaceState(null, "", u.pathname + u.search + u.hash);
+    } catch(e){}
   }
 
   buttons.forEach(function(b){
@@ -849,6 +855,10 @@ footer{border-top:1px solid var(--line);margin-top:70px;padding:30px 0 40px;colo
   try {
     var v = localStorage.getItem("rebhy-lang");
     if (v === "en" || v === "fr") saved = v;
+  } catch(e){}
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    if (q === "en" || q === "fr") saved = q;
   } catch(e){}
   apply(saved);
 })();
